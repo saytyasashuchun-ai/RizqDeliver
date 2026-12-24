@@ -1,0 +1,1304 @@
+<!DOCTYPE html>
+<html lang="uz" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rizq Deliver — Issiq Taomlar va Ichimliklar</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,700;0,800;1,700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            serif: ['Playfair Display', 'Georgia', 'serif'],
+          },
+          colors: {
+            saffron: '#F59E0B',
+            gold: '#FBBF24',
+            terracotta: '#C2410C',
+            ember: '#EA580C',
+            obsidian: '#0F0D0C',
+            charcoal: '#1A1614',
+            cream: '#FAF6F0',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --motion-scale: 1;
+    }
+    body.reduced-motion {
+      --motion-scale: 0;
+    }
+    body.reduced-motion .anim-float,
+    body.reduced-motion .steam-wisp,
+    body.reduced-motion .ember-pulse,
+    body.reduced-motion .orbit-ring,
+    body.reduced-motion .shimmer-sweep::after {
+      animation: none !important;
+    }
+
+    body {
+      background-color: #0F0D0C;
+      color: #FAF6F0;
+      overflow-x: hidden;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+
+    /* Uzbek geometric background pattern */
+    .uzbek-pattern {
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(245, 158, 11, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 80% 15%, rgba(234, 88, 12, 0.16) 0%, transparent 42%),
+        radial-gradient(circle at 50% 85%, rgba(194, 65, 12, 0.12) 0%, transparent 50%);
+    }
+
+    /* Preloader ring */
+    @keyframes spinSlow {
+      to { transform: rotate(360deg); }
+    }
+    @keyframes spinReverse {
+      to { transform: rotate(-360deg); }
+    }
+    .orbit-ring {
+      animation: spinSlow 4.5s linear infinite;
+    }
+    .orbit-ring-rev {
+      animation: spinReverse 3.2s linear infinite;
+    }
+
+    /* Floating particles & spices */
+    @keyframes floatDrift {
+      0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+      33% { transform: translate3d(12px, -22px, 0) rotate(8deg); }
+      66% { transform: translate3d(-10px, -12px, 0) rotate(-6deg); }
+    }
+    .anim-float {
+      animation: floatDrift calc(7s + var(--d, 0s)) ease-in-out infinite;
+    }
+
+    /* Steam wisps */
+    @keyframes steamRise {
+      0% {
+        opacity: 0;
+        transform: translate3d(0, 12px, 0) scaleX(0.85);
+      }
+      25% {
+        opacity: 0.65;
+      }
+      65% {
+        opacity: 0.35;
+        transform: translate3d(6px, -24px, 0) scaleX(1.2);
+      }
+      100% {
+        opacity: 0;
+        transform: translate3d(-5px, -48px, 0) scaleX(1.45);
+      }
+    }
+    .steam-wisp {
+      animation: steamRise 3.1s ease-out infinite;
+    }
+    .steam-wisp:nth-child(2) { animation-delay: 1s; }
+    .steam-wisp:nth-child(3) { animation-delay: 2s; }
+
+    /* Ember glow pulse */
+    @keyframes emberPulse {
+      0%, 100% { box-shadow: 0 0 20px rgba(234, 88, 12, 0.35), 0 0 42px rgba(245, 158, 11, 0.18); }
+      50% { box-shadow: 0 0 34px rgba(245, 158, 11, 0.65), 0 0 68px rgba(234, 88, 12, 0.35); }
+    }
+    .ember-pulse {
+      animation: emberPulse 2.8s ease-in-out infinite;
+    }
+
+    /* Shimmer sweep on cards */
+    .shimmer-sweep {
+      position: relative;
+      overflow: hidden;
+    }
+    .shimmer-sweep::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      transform: translateX(-140%) skewX(-20deg);
+      background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, 0.11),
+        rgba(251, 191, 36, 0.16),
+        transparent
+      );
+      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+    .group:hover .shimmer-sweep::after {
+      transform: translateX(180%) skewX(-20deg);
+    }
+
+    /* 3D Tilt Card */
+    .tilt-card {
+      transform-style: preserve-3d;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.3s ease;
+      will-change: transform;
+    }
+
+    /* Scroll reveal */
+    .reveal-item {
+      opacity: 0;
+      transform: translateY(28px) scale(0.97);
+      transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal-item.is-visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* Kinetic headline */
+    @keyframes wordReveal {
+      0% { opacity: 0; transform: translateY(110%) rotate(4deg); }
+      100% { opacity: 1; transform: translateY(0) rotate(0deg); }
+    }
+    .word-mask {
+      display: inline-block;
+      overflow: hidden;
+      vertical-align: bottom;
+    }
+    .word-inner {
+      display: inline-block;
+      animation: wordReveal 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    /* Spring bounce on add */
+    @keyframes addBounce {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.25) rotate(-4deg); }
+      65% { transform: scale(0.92) rotate(3deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+    .cart-bounce {
+      animation: addBounce 0.48s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* Particle burst */
+    @keyframes burstOut {
+      0% {
+        opacity: 1;
+        transform: translate(0, 0) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(var(--tx), var(--ty)) scale(0.2);
+      }
+    }
+    .burst-dot {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      border-radius: 9999px;
+      pointer-events: none;
+      z-index: 90;
+      animation: burstOut 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Marquee */
+    @keyframes marqueeScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      animation: marqueeScroll 24s linear infinite;
+    }
+    .marquee-track:hover {
+      animation-play-state: paused;
+    }
+
+    /* Ken Burns zoom & smooth photographic motion */
+    @keyframes kenBurnsSlow {
+      0% { transform: scale(1) translate3d(0, 0, 0); }
+      50% { transform: scale(1.09) translate3d(-1.5%, -1.2%, 0); }
+      100% { transform: scale(1) translate3d(0, 0, 0); }
+    }
+    .photo-ken-burns {
+      animation: kenBurnsSlow 16s ease-in-out infinite;
+      will-change: transform;
+    }
+    body.reduced-motion .photo-ken-burns {
+      animation: none !important;
+    }
+    .group:hover .photo-ken-burns {
+      transform: scale(1.13);
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  </style>
+</head>
+<body class="uzbek-pattern selection:bg-amber-500/30 selection:text-amber-200">
+
+  <!-- Animated Preloader -->
+  <div id="preloader" class="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#0F0D0C] transition-opacity duration-700">
+    <div class="relative w-28 h-28 flex items-center justify-center">
+      <div class="absolute inset-0 rounded-full border-2 border-dashed border-amber-400/50 orbit-ring"></div>
+      <div class="absolute inset-3 rounded-full border-2 border-amber-500/80 border-t-transparent orbit-ring-rev"></div>
+      <div class="relative w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-400 via-orange-500 to-red-700 flex items-center justify-center shadow-2xl ember-pulse">
+        <span class="font-serif text-3xl font-extrabold text-stone-950">R</span>
+      </div>
+    </div>
+    <p class="mt-6 font-serif text-2xl tracking-wide text-amber-300 animate-pulse">Rizq Deliver</p>
+    <p class="mt-1 text-xs uppercase tracking-[0.28em] text-stone-400">Qozon qizimoqda...</p>
+  </div>
+
+  <!-- Top Scroll Progress Bar -->
+  <div class="fixed top-0 left-0 right-0 h-1 z-50 bg-stone-900/60 backdrop-blur">
+    <div id="scroll-progress" class="h-full w-0 bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 transition-[width] duration-75"></div>
+  </div>
+
+  <!-- Ambient Floating Uzbek Ornament Accents -->
+  <div id="ambient-ornaments" class="pointer-events-none fixed inset-0 z-0 overflow-hidden opacity-35">
+    <svg data-parallax="0.04" class="anim-float absolute top-24 left-[5%] w-24 h-24 text-amber-500/30" style="--d:1.2s" viewBox="0 0 100 100" fill="none">
+      <polygon points="50,5 63,37 95,50 63,63 50,95 37,63 5,50 37,37" stroke="currentColor" stroke-width="1.5"/>
+      <circle cx="50" cy="50" r="16" stroke="currentColor" stroke-width="1.5"/>
+    </svg>
+    <svg data-parallax="-0.06" class="anim-float absolute top-[46%] right-[4%] w-32 h-32 text-orange-500/25" style="--d:2.6s" viewBox="0 0 100 100" fill="none">
+      <rect x="22" y="22" width="56" height="56" transform="rotate(45 50 50)" stroke="currentColor" stroke-width="1.5"/>
+      <rect x="22" y="22" width="56" height="56" stroke="currentColor" stroke-width="1.2"/>
+    </svg>
+    <svg data-parallax="0.05" class="anim-float absolute bottom-20 left-[12%] w-20 h-20 text-amber-300/25" style="--d:3.4s" viewBox="0 0 100 100" fill="none">
+      <circle cx="50" cy="50" r="40" stroke="currentColor" stroke-dasharray="6 6" stroke-width="1.5"/>
+      <polygon points="50,20 76,65 24,65" stroke="currentColor" stroke-width="1.5"/>
+    </svg>
+  </div>
+
+  <!-- Navigation -->
+  <header class="sticky top-1 z-40 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <nav class="mt-3 flex items-center justify-between rounded-2xl border border-amber-500/20 bg-[#171311]/85 px-4 sm:px-6 py-3 backdrop-blur-xl shadow-2xl">
+      <a href="#" class="flex items-center gap-3 group">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 via-orange-500 to-red-700 flex items-center justify-center font-serif font-extrabold text-stone-950 text-xl shadow-lg transition-transform duration-300 group-hover:rotate-12 group-hover:scale-110">
+          R
+        </div>
+        <div>
+          <span class="block font-serif text-lg sm:text-xl font-bold tracking-tight text-cream">Rizq <span class="text-amber-400">Deliver</span></span>
+          <span class="block text-[10px] uppercase tracking-[0.22em] text-amber-200/60">Issiq Baraka</span>
+        </div>
+      </a>
+
+      <div class="hidden md:flex items-center gap-7 text-sm font-medium text-stone-300">
+        <a href="#menyu" class="hover:text-amber-400 transition-colors">Menyu</a>
+        <a href="#afzalliklar" class="hover:text-amber-400 transition-colors">Afzalliklar</a>
+        <a href="#kuryer" class="hover:text-amber-400 transition-colors">Kuryer</a>
+      </div>
+
+      <div class="flex items-center gap-2.5 sm:gap-3">
+        <button id="motion-toggle" type="button" title="Animatsiyani boshqarish" class="rounded-xl border border-stone-700/80 bg-stone-900/80 px-3 py-2 text-xs font-medium text-stone-300 hover:border-amber-400/50 hover:text-amber-300 transition flex items-center gap-1.5">
+          <span id="motion-dot" class="h-2 w-2 rounded-full bg-emerald-400 animate-ping"></span>
+          <span id="motion-label">Anim: ON</span>
+        </button>
+
+        <button id="open-cart-btn" type="button" class="relative flex items-center gap-2 rounded-xl bg-gradient-to-r from-amber-400 via-amber-500 to-orange-500 px-4 py-2.5 text-sm font-bold text-stone-950 shadow-lg shadow-amber-500/20 hover:brightness-110 active:scale-95 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
+          </svg>
+          <span>Savat</span>
+          <span id="cart-count" class="ml-0.5 inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-stone-950 px-1.5 text-xs font-extrabold text-amber-400">0</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Hero Section -->
+  <section id="hero" class="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-12 pb-20 lg:pt-20 lg:pb-28">
+    <div class="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+      <!-- Left Kinetic Copy -->
+      <div class="lg:col-span-7 space-y-6">
+        <div class="inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-500/10 px-4 py-1.5 text-xs sm:text-sm font-medium text-amber-300 backdrop-blur">
+          <span class="h-2 w-2 rounded-full bg-amber-400 animate-ping"></span>
+          Toshkent bo‘ylab 25–35 daqiqada issiq yetkazib berish
+        </div>
+
+        <h1 class="font-serif text-4xl sm:text-6xl lg:text-7xl font-extrabold leading-[1.04] tracking-tight text-cream">
+          <span class="word-mask"><span class="word-inner" style="animation-delay:0.08s">Haqiqiy</span></span>
+          <span class="word-mask"><span class="word-inner text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-amber-400 to-orange-500" style="animation-delay:0.2s">o‘zbek</span></span>
+          <br />
+          <span class="word-mask"><span class="word-inner" style="animation-delay:0.32s">rizqi</span></span>
+          <span class="word-mask"><span class="word-inner text-orange-400" style="animation-delay:0.44s">eshigingizda</span></span>
+        </h1>
+
+        <p class="max-w-xl text-base sm:text-lg leading-relaxed text-stone-300">
+          Qozon kabob, cho‘g‘da pishgan shashlik, bayramona osh, xushbo‘y qora choy, tetiklantiruvchi cofe va yangi salat — har bir buyurtmada tirik harorat va jonli animatsiya.
+        </p>
+
+        <div class="flex flex-wrap items-center gap-4 pt-2">
+          <a href="#menyu" data-magnetic class="group inline-flex items-center gap-3 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-500 to-red-600 px-7 py-4 text-base font-extrabold text-stone-950 shadow-xl shadow-orange-600/30 transition-transform duration-200 hover:scale-[1.03]">
+            <span>Menyuni ko‘rish</span>
+            <svg class="w-5 h-5 transition-transform duration-300 group-hover:translate-x-1.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
+            </svg>
+          </a>
+          <button id="hero-quick-order" type="button" data-magnetic class="rounded-2xl border border-amber-400/35 bg-stone-900/70 px-6 py-4 text-base font-semibold text-amber-200 backdrop-blur hover:bg-amber-500/15 transition">
+            Osh + Qora choy qo‘shish
+          </button>
+        </div>
+
+        <!-- Animated Counters -->
+        <div class="grid grid-cols-3 gap-4 pt-6 border-t border-stone-800/80 max-w-lg">
+          <div>
+            <div class="text-2xl sm:text-3xl font-extrabold text-amber-400"><span class="counter" data-target="28">0</span> daq</div>
+            <div class="text-xs text-stone-400 mt-0.5">O‘rtacha yetkazish</div>
+          </div>
+          <div>
+            <div class="text-2xl sm:text-3xl font-extrabold text-cream"><span class="counter" data-target="18400">0</span>+</div>
+            <div class="text-xs text-stone-400 mt-0.5">Baxtli buyurtma</div>
+          </div>
+          <div>
+            <div class="text-2xl sm:text-3xl font-extrabold text-orange-400">4.97 ★</div>
+            <div class="text-xs text-stone-400 mt-0.5">Mijoz bahosi</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Interactive Parallax Showcase -->
+      <div class="lg:col-span-5 relative">
+        <div id="hero-showcase" class="relative mx-auto max-w-md rounded-[2rem] border border-amber-400/25 bg-gradient-to-b from-[#241B16] to-[#120E0C] p-6 shadow-2xl ember-pulse transition-transform duration-300">
+          <!-- Floating Spice Badges -->
+          <div class="anim-float absolute -top-5 -left-5 rounded-2xl border border-amber-300/30 bg-stone-950/90 px-3.5 py-2 text-xs font-bold text-amber-300 shadow-xl" style="--d:0.5s">
+            🔥 Zira &amp; Cho‘g‘
+          </div>
+          <div class="anim-float absolute -bottom-5 -right-4 rounded-2xl border border-orange-400/30 bg-stone-950/90 px-3.5 py-2 text-xs font-bold text-orange-300 shadow-xl" style="--d:2.1s">
+            ⚡ Issiq Qadoq
+          </div>
+
+          <!-- Steam & Real Photography Showcase -->
+          <div class="relative flex justify-center pt-2">
+            <div class="relative w-full h-64 rounded-3xl overflow-hidden border border-amber-400/30 shadow-[0_20px_35px_rgba(245,158,11,0.25)] bg-stone-950">
+              <img
+                id="hero-photo"
+                src="https://images.pexels.com/photos/1624487/pexels-photo-1624487.jpeg?auto=compress&cs=tinysrgb&w=1200"
+                alt="Haqiqiy o‘zbek oshi va qozon kabob fotosurati"
+                class="photo-ken-burns w-full h-full object-cover"
+                onerror="handlePhotoError(this, 'osh')"
+              />
+              <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#120E0C] via-transparent to-black/25"></div>
+              <div class="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 flex gap-4">
+                <span class="steam-wisp block w-1.5 h-10 rounded-full bg-amber-100/45 blur-[2px]"></span>
+                <span class="steam-wisp block w-1.5 h-12 rounded-full bg-amber-200/35 blur-[2px]"></span>
+                <span class="steam-wisp block w-1.5 h-9 rounded-full bg-orange-100/40 blur-[2px]"></span>
+              </div>
+              <a
+                href="https://www.pexels.com/photo/cooked-rice-with-meat-and-vegetables-1624487/"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="absolute bottom-2.5 right-3 rounded-lg bg-black/65 px-2.5 py-1 text-[10px] text-amber-200/90 backdrop-blur hover:text-amber-300 transition"
+              >
+                Foto: Pexels
+              </a>
+            </div>
+          </div>
+
+          <div class="mt-4 text-center">
+            <span class="text-xs uppercase tracking-[0.22em] text-amber-400">Hozir eng ommabop</span>
+            <h2 class="mt-1 font-serif text-2xl font-bold text-cream">Qozon Kabob &amp; Osh</h2>
+            <p class="mt-1 text-sm text-stone-400">Tandir non va piyozli salat bilan</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Animated Marquee Strip -->
+  <div class="border-y border-amber-500/15 bg-[#161210]/90 py-3.5 overflow-hidden">
+    <div class="marquee-track text-sm font-semibold tracking-wide text-amber-200/90">
+      <span class="mx-6">🍖 Qozon kabob</span>
+      <span class="mx-6 text-amber-500">✦</span>
+      <span class="mx-6">🔥 Shashlik</span>
+      <span class="mx-6 text-amber-500">✦</span>
+      <span class="mx-6">🍚 Osh</span>
+      <span class="mx-6 text-amber-500">✦</span>
+      <span class="mx-6">🫖 Qora choy</span>
+      <span class="mx-6 text-amber-500">✦</span>
+      <span class="mx-6">☕ Cofe</span>
+      <span class="mx-6 text-amber-500">✦</span>
+      <span class="mx-6">🥗 Salat</span>
+      <span class="mx-6 text-amber-500">✦</span>
+      <span class="mx-6">🍖 Qozon kabob</span>
+      <span class="mx-6 text-amber-500">✦</span>
+      <span class="mx-6">🔥 Shashlik</span>
+      <span class="mx-6 text-amber-500">✦</span>
+      <span class="mx-6">🍚 Osh</span>
+      <span class="mx-6 text-amber-500">✦</span>
+      <span class="mx-6">🫖 Qora choy</span>
+      <span class="mx-6 text-amber-500">✦</span>
+      <span class="mx-6">☕ Cofe</span>
+      <span class="mx-6 text-amber-500">✦</span>
+      <span class="mx-6">🥗 Salat</span>
+      <span class="mx-6 text-amber-500">✦</span>
+    </div>
+  </div>
+
+  <!-- Menu Section -->
+  <main id="menyu" class="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-20">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+      <div class="reveal-item">
+        <span class="text-xs font-bold uppercase tracking-[0.25em] text-amber-400">6 ta sara pozitsiya</span>
+        <h2 class="mt-2 font-serif text-3xl sm:text-5xl font-extrabold text-cream">Rizq Menyusi</h2>
+      </div>
+
+      <!-- Filter Pills with Sliding Indicator -->
+      <div id="filter-bar" class="relative inline-flex flex-wrap items-center rounded-2xl border border-stone-800 bg-[#171311] p-1.5 gap-1">
+        <div id="filter-indicator" class="absolute top-1.5 bottom-1.5 left-1.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 transition-all duration-300 ease-out pointer-events-none"></div>
+        <button data-filter="all" class="filter-btn relative z-10 rounded-xl px-4 py-2 text-sm font-bold text-stone-950 transition">Barchasi</button>
+        <button data-filter="hot" class="filter-btn relative z-10 rounded-xl px-4 py-2 text-sm font-semibold text-stone-300 hover:text-white transition">Issiq taomlar</button>
+        <button data-filter="drinks" class="filter-btn relative z-10 rounded-xl px-4 py-2 text-sm font-semibold text-stone-300 hover:text-white transition">Ichimliklar</button>
+        <button data-filter="fresh" class="filter-btn relative z-10 rounded-xl px-4 py-2 text-sm font-semibold text-stone-300 hover:text-white transition">Salat</button>
+      </div>
+    </div>
+
+    <!-- Menu Grid (6 Items) -->
+    <div id="menu-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-7"></div>
+  </main>
+
+  <!-- Features & Live Courier Tracker Section -->
+  <section id="afzalliklar" class="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pb-20">
+    <div class="grid md:grid-cols-3 gap-6 mb-14">
+      <div class="reveal-item rounded-3xl border border-amber-500/20 bg-[#181412]/90 p-7 hover:border-amber-400/50 transition">
+        <div class="w-12 h-12 rounded-2xl bg-amber-500/15 text-amber-400 flex items-center justify-center text-2xl mb-4">🔥</div>
+        <h3 class="font-serif text-xl font-bold text-cream">Tirik Harorat</h3>
+        <p class="mt-2 text-sm text-stone-400 leading-relaxed">Qozon kabob, shashlik va osh maxsus termal qutilarda xuddi oshxonadan chiqqandek issiq keladi.</p>
+      </div>
+      <div class="reveal-item rounded-3xl border border-amber-500/20 bg-[#181412]/90 p-7 hover:border-amber-400/50 transition" style="transition-delay:0.1s">
+        <div class="w-12 h-12 rounded-2xl bg-orange-500/15 text-orange-400 flex items-center justify-center text-2xl mb-4">🫖</div>
+        <h3 class="font-serif text-xl font-bold text-cream">Muvozanatli Juftlik</h3>
+        <p class="mt-2 text-sm text-stone-400 leading-relaxed">Qora choy, tetiklantiruvchi cofe va yangi salat har bir taomning ta’mini mukammal ochadi.</p>
+      </div>
+      <div class="reveal-item rounded-3xl border border-amber-500/20 bg-[#181412]/90 p-7 hover:border-amber-400/50 transition" style="transition-delay:0.2s">
+        <div class="w-12 h-12 rounded-2xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center text-2xl mb-4">🛵</div>
+        <h3 class="font-serif text-xl font-bold text-cream">Jonli Kuzatuv</h3>
+        <p class="mt-2 text-sm text-stone-400 leading-relaxed">Buyurtmangiz qaysi bosqichda ekanini real vaqt animatsiyasida kuzatib boring.</p>
+      </div>
+    </div>
+
+    <div id="kuryer" class="reveal-item rounded-[2rem] border border-amber-400/25 bg-gradient-to-r from-[#1D1612] via-[#171210] to-[#21150F] p-6 sm:p-10">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 mb-8">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-[0.22em] text-amber-400">Kuryer radar</span>
+          <h3 class="mt-1 font-serif text-2xl sm:text-3xl font-bold text-cream">Yetkazish bosqichlari</h3>
+        </div>
+        <button id="demo-track-btn" type="button" class="self-start lg:self-auto rounded-xl bg-amber-500/15 border border-amber-400/40 px-4 py-2.5 text-sm font-bold text-amber-300 hover:bg-amber-500/25 transition">
+          Simulyatsiyani qayta ishga tushirish
+        </button>
+      </div>
+
+      <div id="tracker-steps" class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div data-step="0" class="tracker-step rounded-2xl border border-amber-400 bg-amber-500/15 p-4 transition-all duration-500">
+          <div class="text-xs font-bold text-amber-300">01 • BOSQICH</div>
+          <div class="mt-1 font-bold text-cream">Tayyorlanmoqda</div>
+          <div class="mt-2 h-1.5 rounded-full bg-stone-800 overflow-hidden">
+            <div class="step-bar h-full w-full bg-amber-400 transition-all duration-700"></div>
+          </div>
+        </div>
+        <div data-step="1" class="tracker-step rounded-2xl border border-stone-800 bg-stone-900/60 p-4 transition-all duration-500">
+          <div class="text-xs font-bold text-stone-400">02 • BOSQICH</div>
+          <div class="mt-1 font-bold text-cream">Qo‘rg‘onda</div>
+          <div class="mt-2 h-1.5 rounded-full bg-stone-800 overflow-hidden">
+            <div class="step-bar h-full w-0 bg-amber-400 transition-all duration-700"></div>
+          </div>
+        </div>
+        <div data-step="2" class="tracker-step rounded-2xl border border-stone-800 bg-stone-900/60 p-4 transition-all duration-500">
+          <div class="text-xs font-bold text-stone-400">03 • BOSQICH</div>
+          <div class="mt-1 font-bold text-cream">Yo‘lda</div>
+          <div class="mt-2 h-1.5 rounded-full bg-stone-800 overflow-hidden">
+            <div class="step-bar h-full w-0 bg-orange-400 transition-all duration-700"></div>
+          </div>
+        </div>
+        <div data-step="3" class="tracker-step rounded-2xl border border-stone-800 bg-stone-900/60 p-4 transition-all duration-500">
+          <div class="text-xs font-bold text-stone-400">04 • BOSQICH</div>
+          <div class="mt-1 font-bold text-cream">Yetkazildi</div>
+          <div class="mt-2 h-1.5 rounded-full bg-stone-800 overflow-hidden">
+            <div class="step-bar h-full w-0 bg-emerald-400 transition-all duration-700"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Extended Scroll Sections for Vertical Length & Depth -->
+    <div class="mt-20 space-y-16">
+      <div class="reveal-item rounded-[2rem] border border-amber-500/20 bg-[#171210]/95 p-8 sm:p-12">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-[0.24em] text-amber-400">Dasturxon hikoyasi</span>
+            <h3 class="mt-2 font-serif text-3xl sm:text-4xl font-bold text-cream">Qozondan eshikgacha 4 bosqich</h3>
+          </div>
+          <p class="max-w-md text-sm text-stone-400">Har bir bosqichda harorat, ziravor muvozanati va qadoq mustahkamligi nazorat qilinadi.</p>
+        </div>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div class="rounded-2xl border border-stone-800 bg-stone-950/70 p-6">
+            <div class="text-amber-400 font-serif text-3xl font-bold">01</div>
+            <h4 class="mt-3 font-bold text-cream text-lg">Tanlov va Ziravor</h4>
+            <p class="mt-2 text-sm text-stone-400 leading-relaxed">Go‘sht, guruch va ko‘katlar ertalabki bozordan saralanadi, zira va kashnich uyg‘unlashtiriladi.</p>
+          </div>
+          <div class="rounded-2xl border border-stone-800 bg-stone-950/70 p-6">
+            <div class="text-orange-400 font-serif text-3xl font-bold">02</div>
+            <h4 class="mt-3 font-bold text-cream text-lg">Qozon va Cho‘g‘</h4>
+            <p class="mt-2 text-sm text-stone-400 leading-relaxed">Qozon kabob, shashlik va osh o‘z maromida damlanib, tabiiy hidini saqlab qoladi.</p>
+          </div>
+          <div class="rounded-2xl border border-stone-800 bg-stone-950/70 p-6">
+            <div class="text-amber-300 font-serif text-3xl font-bold">03</div>
+            <h4 class="mt-3 font-bold text-cream text-lg">Choy va Cofe Jufti</h4>
+            <p class="mt-2 text-sm text-stone-400 leading-relaxed">Qora choy va yangi tuyilgan cofe alohida issiq saqlovchi idishlarda joylashtiriladi.</p>
+          </div>
+          <div class="rounded-2xl border border-stone-800 bg-stone-950/70 p-6">
+            <div class="text-emerald-400 font-serif text-3xl font-bold">04</div>
+            <h4 class="mt-3 font-bold text-cream text-lg">Issiq Topshirish</h4>
+            <p class="mt-2 text-sm text-stone-400 leading-relaxed">Kuryer manzilingizga yetib kelgach, taom dasturxonga qo‘yishga to‘liq tayyor bo‘ladi.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="reveal-item rounded-[2rem] border border-amber-400/20 bg-gradient-to-br from-[#1B1411] via-[#14100E] to-[#1F1510] p-8 sm:p-12">
+        <div class="grid lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-7 space-y-4">
+            <span class="text-xs font-bold uppercase tracking-[0.24em] text-amber-400">Baraka to‘plami</span>
+            <h3 class="font-serif text-3xl sm:text-4xl font-bold text-cream">Kechki dasturxon uchun mukammal muvozanat</h3>
+            <p class="text-sm sm:text-base text-stone-300 leading-relaxed">
+              Og‘irroq qozon kabob yoki shashlik yonida tetiklantiruvchi salat, keyin esa qora choy yoki cofe — saytni pastga aylantirgan sari har bir detalni bemalol ko‘rib chiqishingiz mumkin.
+            </p>
+          </div>
+          <div class="lg:col-span-5 grid grid-cols-2 gap-4 text-center">
+            <div class="rounded-2xl border border-amber-500/25 bg-stone-950/70 p-5">
+              <div class="text-2xl font-extrabold text-amber-400">100%</div>
+              <div class="mt-1 text-xs text-stone-400">Halol va yangi</div>
+            </div>
+            <div class="rounded-2xl border border-amber-500/25 bg-stone-950/70 p-5">
+              <div class="text-2xl font-extrabold text-orange-400">6 ta</div>
+              <div class="mt-1 text-xs text-stone-400">Asosiy rizq</div>
+            </div>
+            <div class="rounded-2xl border border-amber-500/25 bg-stone-950/70 p-5">
+              <div class="text-2xl font-extrabold text-emerald-400">24/7</div>
+              <div class="mt-1 text-xs text-stone-400">Xizmat ko‘rsatish</div>
+            </div>
+            <div class="rounded-2xl border border-amber-500/25 bg-stone-950/70 p-5">
+              <div class="text-2xl font-extrabold text-cream">Toshkent</div>
+              <div class="mt-1 text-xs text-stone-400">Tezkor kuryer</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="reveal-item rounded-[2rem] border border-stone-800 bg-[#15110F]/95 p-8 sm:p-12">
+        <h3 class="font-serif text-2xl sm:text-3xl font-bold text-cream mb-6">Ko‘p beriladigan savollar</h3>
+        <div class="grid md:grid-cols-2 gap-6 text-sm">
+          <div class="rounded-2xl border border-stone-800/90 bg-stone-950/60 p-5">
+            <div class="font-bold text-amber-300">Taomlar qanchalik issiq yetkaziladi?</div>
+            <p class="mt-2 text-stone-400 leading-relaxed">Qozon kabob, shashlik va osh termal qadoqda yuboriladi, shuning uchun manzilga issiq holda yetadi.</p>
+          </div>
+          <div class="rounded-2xl border border-stone-800/90 bg-stone-950/60 p-5">
+            <div class="font-bold text-amber-300">Qora choy va cofe alohida qadoqlanadimi?</div>
+            <p class="mt-2 text-stone-400 leading-relaxed">Ha, ichimliklar to‘kilmasligi va haroratini saqlashi uchun alohida muhrlangan idishda beriladi.</p>
+          </div>
+          <div class="rounded-2xl border border-stone-800/90 bg-stone-950/60 p-5">
+            <div class="font-bold text-amber-300">Salat taomlar bilan birga keladimi?</div>
+            <p class="mt-2 text-stone-400 leading-relaxed">Albatta, yangi salatni savatga qo‘shsangiz barcha taomlar bilan bir vaqtda yetkaziladi.</p>
+          </div>
+          <div class="rounded-2xl border border-stone-800/90 bg-stone-950/60 p-5">
+            <div class="font-bold text-amber-300">Kartochkalardagi rasmlarni almashtirish mumkinmi?</div>
+            <p class="mt-2 text-stone-400 leading-relaxed">Ha, har bir taom kartasidagi «Rasmni almashtirish» tugmasi orqali o‘z rasmingizni qo‘yishingiz mumkin.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="relative z-10 border-t border-stone-800/80 bg-[#0C0A09] py-10">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-stone-400">
+      <div class="flex items-center gap-2.5">
+        <span class="font-serif text-lg font-bold text-cream">Rizq <span class="text-amber-400">Deliver</span></span>
+        <span>•</span>
+        <span>Qozon kabob, Shashlik, Osh, Qora choy, Cofe, Salat</span>
+      </div>
+      <div class="text-xs text-stone-500">© <span id="year"></span> Rizq Deliver. Barcha huquqlar himoyalangan.</div>
+    </div>
+  </footer>
+
+  <!-- Slide-over Cart Drawer -->
+  <div id="cart-backdrop" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden opacity-0 transition-opacity duration-300"></div>
+  <aside id="cart-drawer" class="fixed top-0 right-0 z-50 h-full w-full max-w-md translate-x-full border-l border-amber-500/20 bg-[#15110F] shadow-2xl transition-transform duration-300 ease-out flex flex-col">
+    <div class="flex items-center justify-between border-b border-stone-800 px-6 py-5">
+      <div>
+        <h3 class="font-serif text-2xl font-bold text-cream">Savatingiz</h3>
+        <p class="text-xs text-stone-400">Buyurtmani tasdiqlashdan oldin tekshiring</p>
+      </div>
+      <button id="close-cart-btn" type="button" class="rounded-xl border border-stone-700 p-2 text-stone-300 hover:bg-stone-800 hover:text-white transition">✕</button>
+    </div>
+
+    <div id="cart-items" class="flex-1 overflow-y-auto px-6 py-5 space-y-4"></div>
+
+    <div class="border-t border-stone-800 bg-[#110E0C] px-6 py-5 space-y-4">
+      <div class="space-y-2 text-sm">
+        <div class="flex justify-between text-stone-400">
+          <span>Taomlar narxi</span>
+          <span id="cart-subtotal">0 so‘m</span>
+        </div>
+        <div class="flex justify-between text-stone-400">
+          <span>Yetkazib berish</span>
+          <span id="cart-delivery">15 000 so‘m</span>
+        </div>
+        <div class="flex justify-between text-base font-extrabold text-amber-300 pt-2 border-t border-stone-800">
+          <span>Jami</span>
+          <span id="cart-total">15 000 so‘m</span>
+        </div>
+      </div>
+
+      <input id="customer-address" type="text" placeholder="Manzil (masalan: Shayxontohur, Navoiy ko‘chasi 12)" class="w-full rounded-xl border border-stone-700 bg-stone-900/90 px-4 py-3 text-sm text-cream placeholder-stone-500 focus:border-amber-400 focus:outline-none" />
+      <p id="checkout-error" class="hidden text-xs font-medium text-rose-400">Iltimos, avval savatga taom qo‘shing va manzilni kiriting.</p>
+
+      <button id="checkout-btn" type="button" class="w-full rounded-2xl bg-gradient-to-r from-amber-400 via-orange-500 to-red-600 py-3.5 text-sm font-extrabold text-stone-950 shadow-lg hover:brightness-110 active:scale-[0.99] transition">
+        Buyurtma berish
+      </button>
+    </div>
+  </aside>
+
+  <!-- Order Confirmation Modal -->
+  <div id="order-modal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-black/75 backdrop-blur-md p-4">
+    <div class="w-full max-w-md rounded-3xl border border-amber-400/30 bg-[#181311] p-7 text-center shadow-2xl">
+      <div class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-500/20 text-3xl text-emerald-400 animate-bounce">✓</div>
+      <h3 class="font-serif text-2xl font-extrabold text-cream">Buyurtma qabul qilindi!</h3>
+      <p id="order-summary-text" class="mt-2 text-sm text-stone-300"></p>
+      <div class="mt-5 rounded-2xl border border-stone-800 bg-stone-950/70 p-4 text-left">
+        <div class="flex items-center justify-between text-xs text-amber-300 font-bold mb-2">
+          <span id="modal-tracker-label">Tayyorlanmoqda</span>
+          <span id="modal-tracker-pct">25%</span>
+        </div>
+        <div class="h-2 rounded-full bg-stone-800 overflow-hidden">
+          <div id="modal-tracker-bar" class="h-full w-1/4 bg-gradient-to-r from-amber-400 to-emerald-400 transition-all duration-700"></div>
+        </div>
+      </div>
+      <button id="close-modal-btn" type="button" class="mt-6 w-full rounded-2xl bg-amber-400 py-3 text-sm font-extrabold text-stone-950 hover:bg-amber-300 transition">
+        Yaxshi, davom etamiz
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast Message Box -->
+  <div id="toast" class="fixed bottom-6 left-1/2 z-[80] -translate-x-1/2 translate-y-20 opacity-0 rounded-2xl border border-amber-400/40 bg-stone-950/95 px-5 py-3 text-sm font-semibold text-amber-200 shadow-2xl transition-all duration-300 pointer-events-none"></div>
+
+  <!-- Custom Real Photo Editor Modal -->
+  <div id="photo-modal" class="fixed inset-0 z-[75] hidden items-center justify-center bg-black/80 backdrop-blur-md p-4">
+    <div class="w-full max-w-lg rounded-3xl border border-amber-400/35 bg-[#181311] p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="text-[11px] uppercase tracking-[0.2em] text-amber-400">Haqiqiy rasmni almashtirish</span>
+          <h3 id="photo-modal-title" class="font-serif text-2xl font-bold text-cream">Rasmni yangilash</h3>
+        </div>
+        <button id="close-photo-modal" type="button" class="rounded-xl border border-stone-700 px-3 py-1.5 text-sm text-stone-300 hover:bg-stone-800">✕</button>
+      </div>
+
+      <div class="h-48 w-full overflow-hidden rounded-2xl border border-stone-800 bg-stone-950">
+        <img id="photo-modal-preview" src="" alt="Tanlangan rasm ko‘rinishi" class="h-full w-full object-cover" />
+      </div>
+
+      <div class="space-y-2">
+        <label for="photo-url-input" class="block text-xs font-semibold text-stone-300">Rasm havolasi (Pexels / Unsplash / URL)</label>
+        <div class="flex gap-2">
+          <input id="photo-url-input" type="url" placeholder="https://images.pexels.com/photos/..." class="flex-1 rounded-xl border border-stone-700 bg-stone-900 px-3.5 py-2.5 text-sm text-cream placeholder-stone-500 focus:border-amber-400 focus:outline-none" />
+          <button id="apply-photo-url-btn" type="button" class="rounded-xl bg-amber-400 px-4 py-2.5 text-sm font-bold text-stone-950 hover:bg-amber-300 transition">Qo‘llash</button>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-stone-800">
+        <label class="cursor-pointer rounded-xl border border-amber-400/40 bg-amber-500/15 px-4 py-2.5 text-xs font-bold text-amber-300 hover:bg-amber-500/25 transition">
+          Qurilmadan rasm yuklash
+          <input id="photo-file-input" type="file" accept="image/*" class="hidden" />
+        </label>
+        <button id="reset-photo-btn" type="button" class="rounded-xl border border-stone-700 px-4 py-2.5 text-xs font-semibold text-stone-300 hover:bg-stone-800 transition">
+          Asl fotosuratga qaytarish
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // EXACT 6 menu items requested by the user with real photographic URLs & credits
+    const MENU_ITEMS = [
+      {
+        id: 'qozon-kabob',
+        name: 'Qozon kabob',
+        category: 'hot',
+        categoryLabel: 'Issiq taom',
+        price: 58000,
+        prep: '20–25 daq',
+        rating: '4.9',
+        hotSteam: true,
+        desc: 'Qozonda tillarang qobiq hosil bo‘lguncha qovurilgan yumshoq qo‘y go‘shti va kartoshka.',
+        badge: 'Hit',
+        photoUrl: 'https://images.pexels.com/photos/2313686/pexels-photo-2313686.jpeg?auto=compress&cs=tinysrgb&w=1000',
+        fallbackUrl: 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=1000&q=80',
+        creditName: 'Pexels',
+        creditUrl: 'https://www.pexels.com/photo/cooked-meat-and-potatoes-2313686/'
+      },
+      {
+        id: 'shashlik',
+        name: 'Shashlik',
+        category: 'hot',
+        categoryLabel: 'Issiq taom',
+        price: 46000,
+        prep: '18–25 daq',
+        rating: '4.9',
+        hotSteam: true,
+        desc: 'Tabiiy saksovul cho‘g‘ida pishirilgan sersuv mol va qo‘y kabobi, ziravorli piyoz bilan.',
+        badge: 'Cho‘g‘da',
+        photoUrl: 'https://images.pexels.com/photos/2233729/pexels-photo-2233729.jpeg?auto=compress&cs=tinysrgb&w=1000',
+        fallbackUrl: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=1000&q=80',
+        creditName: 'Pexels',
+        creditUrl: 'https://www.pexels.com/photo/grilled-meat-skewers-2233729/'
+      },
+      {
+        id: 'osh',
+        name: 'Osh',
+        category: 'hot',
+        categoryLabel: 'Issiq taom',
+        price: 42000,
+        prep: '15–20 daq',
+        rating: '5.0',
+        hotSteam: true,
+        desc: 'Devzira guruchi, shirin sabzi, no‘xat, bedana tuxumi va mayin go‘shtli an’anaviy palov.',
+        badge: 'Baraka',
+        photoUrl: 'https://images.pexels.com/photos/1624487/pexels-photo-1624487.jpeg?auto=compress&cs=tinysrgb&w=1000',
+        fallbackUrl: 'https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=1000&q=80',
+        creditName: 'Pexels',
+        creditUrl: 'https://www.pexels.com/photo/cooked-rice-with-meat-and-vegetables-1624487/'
+      },
+      {
+        id: 'qora-choy',
+        name: 'Qora choy',
+        category: 'drinks',
+        categoryLabel: 'Ichimlik',
+        price: 12000,
+        prep: '5–10 daq',
+        rating: '4.8',
+        hotSteam: true,
+        desc: 'Choynakda damlangan boy rangli, xushbo‘y qora choy — limon yoki yalpiz bilan.',
+        badge: 'Damlangan',
+        photoUrl: 'https://images.pexels.com/photos/1417945/pexels-photo-1417945.jpeg?auto=compress&cs=tinysrgb&w=1000',
+        fallbackUrl: 'https://images.unsplash.com/photo-1544787219-7f47ccb76574?auto=format&fit=crop&w=1000&q=80',
+        creditName: 'Pexels',
+        creditUrl: 'https://www.pexels.com/photo/cup-of-tea-1417945/'
+      },
+      {
+        id: 'cofe',
+        name: 'Cofe',
+        category: 'drinks',
+        categoryLabel: 'Ichimlik',
+        price: 24000,
+        prep: '7–12 daq',
+        rating: '4.9',
+        hotSteam: true,
+        desc: 'Yangi tuyilgan arabika donlaridan tayyorlangan baxmal ko‘pikli issiq cofe.',
+        badge: 'Arabika',
+        photoUrl: 'https://images.pexels.com/photos/312418/pexels-photo-312418.jpeg?auto=compress&cs=tinysrgb&w=1000',
+        fallbackUrl: 'https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=1000&q=80',
+        creditName: 'Pexels',
+        creditUrl: 'https://www.pexels.com/photo/cappuccino-in-white-ceramic-cup-312418/'
+      },
+      {
+        id: 'salat',
+        name: 'Salat',
+        category: 'fresh',
+        categoryLabel: 'Salat',
+        price: 22000,
+        prep: '8–12 daq',
+        rating: '4.8',
+        hotSteam: false,
+        desc: 'Yangi pomidor, bodring, ko‘kat, qizil piyoz va zaytun yog‘i bilan tetiklantiruvchi salat.',
+        badge: 'Yangi',
+        photoUrl: 'https://images.pexels.com/photos/1213710/pexels-photo-1213710.jpeg?auto=compress&cs=tinysrgb&w=1000',
+        fallbackUrl: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=1000&q=80',
+        creditName: 'Pexels',
+        creditUrl: 'https://www.pexels.com/photo/vegetable-salad-on-plate-1213710/'
+      }
+    ];
+
+    const DEFAULT_PHOTOS = Object.fromEntries(
+      MENU_ITEMS.map((m) => [m.id, { photoUrl: m.photoUrl, creditName: m.creditName, creditUrl: m.creditUrl }])
+    );
+
+    let cart = [];
+    let activeFilter = 'all';
+    let trackerInterval = null;
+    let currentStep = 0;
+    let editingPhotoId = null;
+
+    const formatUZS = (val) => `${val.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} so‘m`;
+
+    function handlePhotoError(img, itemId) {
+      if (img.dataset.fallbackApplied === '1') {
+        img.src = `https://placehold.co/800x520/241B16/FBBF24?text=${encodeURIComponent(img.alt || 'Rizq Deliver')}`;
+        img.dataset.fallbackApplied = 'done';
+        return;
+      }
+      const item = MENU_ITEMS.find((m) => m.id === itemId);
+      img.dataset.fallbackApplied = '1';
+      if (item && item.fallbackUrl) {
+        img.src = item.fallbackUrl;
+      } else {
+        img.src = `https://placehold.co/800x520/241B16/FBBF24?text=${encodeURIComponent(img.alt || 'Rizq Deliver')}`;
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      toast.classList.add('translate-y-0', 'opacity-100');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+        toast.classList.remove('translate-y-0', 'opacity-100');
+      }, 2400);
+    }
+
+    function spawnBurst(x, y) {
+      if (document.body.classList.contains('reduced-motion')) return;
+      const colors = ['#FBBF24', '#F97316', '#EF4444', '#34D399'];
+      for (let i = 0; i < 12; i++) {
+        const dot = document.createElement('span');
+        dot.className = 'burst-dot';
+        const angle = (Math.PI * 2 * i) / 12;
+        const dist = 48 + Math.random() * 44;
+        dot.style.left = `${x}px`;
+        dot.style.top = `${y}px`;
+        dot.style.background = colors[i % colors.length];
+        dot.style.setProperty('--tx', `${Math.cos(angle) * dist}px`);
+        dot.style.setProperty('--ty', `${Math.sin(angle) * dist}px`);
+        document.body.appendChild(dot);
+        setTimeout(() => dot.remove(), 750);
+      }
+    }
+
+    function renderMenu() {
+      const grid = document.getElementById('menu-grid');
+      const filtered = activeFilter === 'all'
+        ? MENU_ITEMS
+        : MENU_ITEMS.filter((item) => item.category === activeFilter);
+
+      grid.innerHTML = filtered.map((item, idx) => `
+        <article class="tilt-card reveal-item is-visible group relative rounded-[1.75rem] border border-amber-500/20 bg-[#181311]/95 p-5 shadow-xl hover:border-amber-400/55 flex flex-col justify-between" style="transition-delay:${idx * 60}ms">
+          <div>
+            <div class="shimmer-sweep relative h-48 rounded-2xl bg-stone-950 border border-stone-800/80 overflow-hidden">
+              <img
+                src="${item.photoUrl}"
+                alt="${item.name} haqiqiy fotosurati"
+                loading="lazy"
+                class="photo-ken-burns w-full h-full object-cover"
+                onerror="handlePhotoError(this, '${item.id}')"
+              />
+              <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#181311] via-transparent to-black/30"></div>
+              <span class="absolute top-3 left-3 rounded-full bg-stone-950/80 border border-amber-400/35 px-2.5 py-0.5 text-[11px] font-bold text-amber-300 backdrop-blur">${item.badge}</span>
+              <span class="absolute top-3 right-3 rounded-full bg-stone-950/80 px-2.5 py-0.5 text-xs font-bold text-amber-400 backdrop-blur">★ ${item.rating}</span>
+              <button
+                type="button"
+                data-edit-photo="${item.id}"
+                class="absolute bottom-3 left-3 rounded-lg bg-stone-950/85 border border-amber-400/35 px-2.5 py-1 text-[11px] font-semibold text-amber-200 hover:bg-amber-400 hover:text-stone-950 transition backdrop-blur"
+              >
+                Rasmni almashtirish
+              </button>
+              <a
+                href="${item.creditUrl}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="absolute bottom-3 right-3 rounded-lg bg-black/70 px-2 py-1 text-[10px] text-stone-200 hover:text-amber-300 backdrop-blur transition"
+              >
+                ${item.creditName}
+              </a>
+              ${item.hotSteam ? `
+                <div class="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 flex gap-3">
+                  <span class="steam-wisp block w-1.5 h-8 rounded-full bg-amber-100/45 blur-[2px]"></span>
+                  <span class="steam-wisp block w-1.5 h-9 rounded-full bg-orange-200/35 blur-[2px]"></span>
+                  <span class="steam-wisp block w-1.5 h-7 rounded-full bg-amber-100/40 blur-[2px]"></span>
+                </div>
+              ` : ''}
+            </div>
+
+            <div class="mt-5 flex items-start justify-between gap-3">
+              <div>
+                <span class="text-[11px] uppercase tracking-[0.18em] text-stone-400">${item.categoryLabel} • ${item.prep}</span>
+                <h3 class="mt-1 font-serif text-2xl font-bold text-cream">${item.name}</h3>
+              </div>
+              <span class="shrink-0 font-extrabold text-amber-400 text-base">${formatUZS(item.price)}</span>
+            </div>
+            <p class="mt-2.5 text-sm text-stone-400 leading-relaxed">${item.desc}</p>
+          </div>
+
+          <button type="button" data-add-id="${item.id}" class="mt-6 w-full rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 py-3 text-sm font-extrabold text-stone-950 shadow-lg shadow-orange-500/15 hover:brightness-110 active:scale-95 transition">
+            Savatga qo‘shish
+          </button>
+        </article>
+      `).join('');
+
+      bindTiltCards();
+    }
+
+    function openPhotoModal(itemId) {
+      const item = MENU_ITEMS.find((m) => m.id === itemId);
+      if (!item) return;
+      editingPhotoId = itemId;
+      document.getElementById('photo-modal-title').textContent = `${item.name} — Rasmni yangilash`;
+      document.getElementById('photo-url-input').value = item.photoUrl;
+      const preview = document.getElementById('photo-modal-preview');
+      preview.src = item.photoUrl;
+      preview.onerror = () => handlePhotoError(preview, itemId);
+      const modal = document.getElementById('photo-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closePhotoModal() {
+      const modal = document.getElementById('photo-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      editingPhotoId = null;
+    }
+    // Event delegation for menu add buttons & custom photo editor
+    document.getElementById('menu-grid').addEventListener('click', (e) => {
+      const editBtn = e.target.closest('[data-edit-photo]');
+      if (editBtn) {
+        openPhotoModal(editBtn.dataset.editPhoto);
+        return;
+      }
+      const btn = e.target.closest('[data-add-id]');
+      if (btn) addToCart(btn.dataset.addId, e);
+    });
+
+    document.getElementById('close-photo-modal').addEventListener('click', closePhotoModal);
+    document.getElementById('photo-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'photo-modal') closePhotoModal();
+    });
+
+    document.getElementById('apply-photo-url-btn').addEventListener('click', () => {
+      if (!editingPhotoId) return;
+      const url = document.getElementById('photo-url-input').value.trim();
+      if (!url) {
+        showToast('Iltimos, rasm havolasini kiriting');
+        return;
+      }
+      const item = MENU_ITEMS.find((m) => m.id === editingPhotoId);
+      if (!item) return;
+      item.photoUrl = url;
+      item.creditName = 'Maxsus URL';
+      document.getElementById('photo-modal-preview').src = url;
+      renderMenu();
+      showToast(`${item.name} rasmi yangilandi`);
+    });
+
+    document.getElementById('photo-file-input').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file || !editingPhotoId) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const item = MENU_ITEMS.find((m) => m.id === editingPhotoId);
+        if (!item) return;
+        item.photoUrl = String(reader.result);
+        item.creditName = 'Yuklangan rasm';
+        document.getElementById('photo-url-input').value = '';
+        document.getElementById('photo-modal-preview').src = item.photoUrl;
+        renderMenu();
+        showToast(`${item.name} uchun rasm yuklandi`);
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('reset-photo-btn').addEventListener('click', () => {
+      if (!editingPhotoId) return;
+      const item = MENU_ITEMS.find((m) => m.id === editingPhotoId);
+      const def = DEFAULT_PHOTOS[editingPhotoId];
+      if (!item || !def) return;
+      item.photoUrl = def.photoUrl;
+      item.creditName = def.creditName;
+      item.creditUrl = def.creditUrl;
+      document.getElementById('photo-url-input').value = def.photoUrl;
+      document.getElementById('photo-modal-preview').src = def.photoUrl;
+      renderMenu();
+      showToast(`${item.name} asl fotosuratiga qaytarildi`);
+    });
+
+    function bindTiltCards() {
+      document.querySelectorAll('.tilt-card').forEach((card) => {
+        card.addEventListener('mousemove', (e) => {
+          if (document.body.classList.contains('reduced-motion')) return;
+          const rect = card.getBoundingClientRect();
+          const x = (e.clientX - rect.left) / rect.width - 0.5;
+          const y = (e.clientY - rect.top) / rect.height - 0.5;
+          card.style.transform = `perspective(900px) rotateX(${(-y * 8).toFixed(2)}deg) rotateY(${(x * 8).toFixed(2)}deg) translateY(-4px)`;
+        });
+        card.addEventListener('mouseleave', () => {
+          card.style.transform = '';
+        });
+      });
+    }
+
+    function addToCart(id, event) {
+      const item = MENU_ITEMS.find((m) => m.id === id);
+      if (!item) return;
+
+      const existing = cart.find((c) => c.id === id);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ ...item, qty: 1 });
+      }
+
+      if (event) {
+        spawnBurst(event.clientX, event.clientY);
+      }
+
+      const btn = document.getElementById('open-cart-btn');
+      btn.classList.remove('cart-bounce');
+      void btn.offsetWidth;
+      btn.classList.add('cart-bounce');
+
+      updateCartUI();
+      showToast(`${item.name} savatga qo‘shildi`);
+    }
+
+    function changeQty(id, delta) {
+      const idx = cart.findIndex((c) => c.id === id);
+      if (idx === -1) return;
+      cart[idx].qty += delta;
+      if (cart[idx].qty <= 0) cart.splice(idx, 1);
+      updateCartUI();
+    }
+
+    function updateCartUI() {
+      const totalQty = cart.reduce((s, i) => s + i.qty, 0);
+      const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const delivery = subtotal > 0 ? 15000 : 0;
+
+      document.getElementById('cart-count').textContent = totalQty;
+      document.getElementById('cart-subtotal').textContent = formatUZS(subtotal);
+      document.getElementById('cart-delivery').textContent = formatUZS(delivery);
+      document.getElementById('cart-total').textContent = formatUZS(subtotal + delivery);
+
+      const container = document.getElementById('cart-items');
+      if (cart.length === 0) {
+        container.innerHTML = `
+          <div class="rounded-2xl border border-dashed border-stone-800 p-8 text-center text-stone-400">
+            <p class="font-semibold text-stone-300">Savat hozircha bo‘sh</p>
+            <p class="text-xs mt-1">Qozon kabob, osh yoki qora choy qo‘shing.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = cart.map((item) => `
+        <div class="flex items-center justify-between gap-3 rounded-2xl border border-stone-800 bg-stone-900/75 p-3.5">
+          <div>
+            <div class="font-bold text-cream text-sm">${item.name}</div>
+            <div class="text-xs text-amber-400">${formatUZS(item.price * item.qty)}</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="changeQty('${item.id}', -1)" class="h-8 w-8 rounded-lg bg-stone-800 text-cream font-bold hover:bg-stone-700">−</button>
+            <span class="w-5 text-center text-sm font-bold">${item.qty}</span>
+            <button type="button" onclick="changeQty('${item.id}', 1)" class="h-8 w-8 rounded-lg bg-amber-400 text-stone-950 font-bold hover:bg-amber-300">+</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openCart() {
+      const backdrop = document.getElementById('cart-backdrop');
+      const drawer = document.getElementById('cart-drawer');
+      backdrop.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        backdrop.classList.remove('opacity-0');
+        drawer.classList.remove('translate-x-full');
+      });
+    }
+
+    function closeCart() {
+      const backdrop = document.getElementById('cart-backdrop');
+      const drawer = document.getElementById('cart-drawer');
+      backdrop.classList.add('opacity-0');
+      drawer.classList.add('translate-x-full');
+      setTimeout(() => backdrop.classList.add('hidden'), 300);
+    }
+
+    function setTrackerStep(step) {
+      currentStep = step % 4;
+      const steps = document.querySelectorAll('.tracker-step');
+      steps.forEach((el, i) => {
+        const bar = el.querySelector('.step-bar');
+        if (i <= currentStep) {
+          el.classList.add('border-amber-400', 'bg-amber-500/15');
+          el.classList.remove('border-stone-800', 'bg-stone-900/60');
+          bar.style.width = '100%';
+        } else {
+          el.classList.remove('border-amber-400', 'bg-amber-500/15');
+          el.classList.add('border-stone-800', 'bg-stone-900/60');
+          bar.style.width = '0%';
+        }
+      });
+    }
+
+    function startTrackerLoop() {
+      clearInterval(trackerInterval);
+      setTrackerStep(0);
+      trackerInterval = setInterval(() => {
+        setTrackerStep(currentStep + 1);
+      }, 2200);
+    }
+
+    // Filter indicator positioning
+    function initFilters() {
+      const btns = document.querySelectorAll('.filter-btn');
+      const indicator = document.getElementById('filter-indicator');
+
+      function moveIndicator(btn) {
+        indicator.style.width = `${btn.offsetWidth}px`;
+        indicator.style.transform = `translateX(${btn.offsetLeft - 6}px)`;
+      }
+
+      moveIndicator(btns[0]);
+      window.addEventListener('resize', () => {
+        const active = document.querySelector(`.filter-btn[data-filter="${activeFilter}"]`);
+        if (active) moveIndicator(active);
+      });
+
+      btns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeFilter = btn.dataset.filter;
+          btns.forEach((b) => {
+            b.classList.remove('text-stone-950', 'font-bold');
+            b.classList.add('text-stone-300', 'font-semibold');
+          });
+          btn.classList.remove('text-stone-300', 'font-semibold');
+          btn.classList.add('text-stone-950', 'font-bold');
+          moveIndicator(btn);
+          renderMenu();
+        });
+      });
+    }
+
+    // Counters
+    function animateCounters() {
+      document.querySelectorAll('.counter').forEach((el) => {
+        const target = Number(el.dataset.target);
+        const start = performance.now();
+        const dur = 1600;
+        function tick(now) {
+          const p = Math.min(1, (now - start) / dur);
+          const eased = 1 - Math.pow(1 - p, 3);
+          el.textContent = Math.round(target * eased).toLocaleString('uz-UZ');
+          if (p < 1) requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+      });
+    }
+
+    // Scroll progress & ornament parallax
+    window.addEventListener('scroll', () => {
+      const doc = document.documentElement;
+      const pct = (doc.scrollTop / (doc.scrollHeight - doc.clientHeight || 1)) * 100;
+      document.getElementById('scroll-progress').style.width = `${pct}%`;
+
+      if (!document.body.classList.contains('reduced-motion')) {
+        document.querySelectorAll('[data-parallax]').forEach((el) => {
+          const speed = Number(el.dataset.parallax);
+          el.style.transform = `translate3d(0, ${(doc.scrollTop * speed).toFixed(1)}px, 0)`;
+        });
+      }
+    });
+
+    document.getElementById('open-cart-btn').addEventListener('click', openCart);
+    document.getElementById('close-cart-btn').addEventListener('click', closeCart);
+    document.getElementById('cart-backdrop').addEventListener('click', closeCart);
+
+    document.getElementById('hero-quick-order').addEventListener('click', (e) => {
+      addToCart('osh', e);
+      addToCart('qora-choy', e);
+      openCart();
+    });
+
+    // Motion toggle
+    document.getElementById('motion-toggle').addEventListener('click', () => {
+      const reduced = document.body.classList.toggle('reduced-motion');
+      document.getElementById('motion-label').textContent = reduced ? 'Anim: OFF' : 'Anim: ON';
+      document.getElementById('motion-dot').classList.toggle('animate-ping', !reduced);
+      showToast(reduced ? 'Animatsiyalar kamaytirildi' : 'To‘liq animatsiya yoqildi');
+    });
+
+    // Checkout
+    document.getElementById('checkout-btn').addEventListener('click', () => {
+      const addr = document.getElementById('customer-address').value.trim();
+      const err = document.getElementById('checkout-error');
+      if (cart.length === 0 || !addr) {
+        err.classList.remove('hidden');
+        return;
+      }
+      err.classList.add('hidden');
+      const total = cart.reduce((s, i) => s + i.price * i.qty, 0) + 15000;
+      closeCart();
+
+      const modal = document.getElementById('order-modal');
+      document.getElementById('order-summary-text').textContent =
+        `${addr} manziliga ${formatUZS(total)} lik buyurtma yo‘lga chiqdi.`;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      const labels = [
+        ['Tayyorlanmoqda', '25%', '25%'],
+        ['Qo‘rg‘onda', '50%', '50%'],
+        ['Yo‘lda', '75%', '75%'],
+        ['Yetkazildi', '100%', '100%']
+      ];
+      let s = 0;
+      const timer = setInterval(() => {
+        s++;
+        if (s >= labels.length) { clearInterval(timer); return; }
+        document.getElementById('modal-tracker-label').textContent = labels[s][0];
+        document.getElementById('modal-tracker-pct').textContent = labels[s][1];
+        document.getElementById('modal-tracker-bar').style.width = labels[s][2];
+      }, 1500);
+
+      cart = [];
+      updateCartUI();
+      setTrackerStep(0);
+    });
+
+    document.getElementById('close-modal-btn').addEventListener('click', () => {
+      const modal = document.getElementById('order-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    });
+
+    document.getElementById('demo-track-btn').addEventListener('click', startTrackerLoop);
+
+    // IntersectionObserver reveals
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) entry.target.classList.add('is-visible');
+      });
+    }, { threshold: 0.14 });
+    document.querySelectorAll('.reveal-item').forEach((el) => observer.observe(el));
+
+    // Init
+    document.getElementById('year').textContent = new Date().getFullYear();
+    renderMenu();
+    updateCartUI();
+    initFilters();
+    animateCounters();
+    startTrackerLoop();
+
+    window.addEventListener('load', () => {
+      const pre = document.getElementById('preloader');
+      setTimeout(() => {
+        pre.classList.add('opacity-0');
+        setTimeout(() => pre.remove(), 700);
+      }, 550);
+    });
+  </script>
+</body>
+</html>
